@@ -2,52 +2,49 @@
 
 **ARGUS Intelligence** · *Intelligence through observation.*
 
-ARGUS Social is a Windows-first desktop application for organising TikTok, Instagram, YouTube and X profile/video links, visualising local analytics and simulating engagement with synthetic data.
+Windows-first social link workspace, local synthetic analytics and engagement simulation for TikTok, Instagram, YouTube and X.
 
-> **v0.2.0:** Desktop conversion. The app does not send real likes, views or followers, scrape private information or connect to official platform APIs yet.
+## v0.2.1 — Python desktop
 
-## Windows — source installation
+ARGUS Social now uses **Python 3.12, PySide6, Qt WebEngine and SQLite**, like the Python-first ARGUS desktop projects. The existing React UI and CSS remain intact: the Python Qt window displays the bundled interface, and Python handles persistence and simulation via a restricted local bridge. Electron is no longer used. No local web server is required.
 
-1. Install [Node.js](https://nodejs.org/) 22 LTS or newer and [Git](https://git-scm.com/) (Git is only needed to clone/update).
-2. Clone this repository or download and extract its ZIP.
-3. Double-click **INSTALL.bat** and let it finish.
-4. Double-click **RUN.bat** to open ARGUS Social in its own desktop window.
+Node.js is needed only when building the React interface from source — not to run the built app.
 
-No browser or local web server is needed. The first dependency installation requires internet access.
+## Windows source installation
+
+1. Install Python 3.12 (with Windows launcher) and Node.js 22 LTS. Git is optional for ZIP users.
+2. Clone this repository or extract its ZIP.
+3. Double-click **INSTALL.bat**. It creates a Python virtual environment, installs dependencies and builds the interface.
+4. Double-click **RUN.bat**. The application starts directly via Python.
 
 | Script | Purpose |
 | --- | --- |
-| INSTALL.bat | Install locked dependencies |
-| RUN.bat | Build the UI and launch Electron |
-| BUILD.bat | Run unit tests and build Windows x64 installer + portable EXEs in release/ |
-| UPDATE.bat | Fast-forward a clean main Git checkout and refresh locked dependencies |
+| INSTALL.bat | Set up Python dependencies and compile the existing UI |
+| RUN.bat | Launch the native Python-hosted window |
+| BUILD.bat | Test and package the app into release/ARGUS-Social/ |
+| UPDATE.bat | Fast-forward clean main Git checkout and reinstall dependencies |
 
-## Standalone Windows packages
+## Windows executable
 
-GitHub Actions builds Windows x64 packages and uploads them as a workflow artifact. Open the **Actions** tab, choose a successful Windows build and download the Windows executables artifact. Extract the ZIP, then run the portable EXE or use the NSIS installer. Node.js is not required for either packaged executable.
+GitHub Actions builds a self-contained PyInstaller folder with ARGUS-Social.exe. Download the Windows artifact, extract the entire folder and double-click the EXE. No separate Python or Node.js installation is needed. Packages are unsigned; a separate installer and single-file portable build are deferred.
 
-Development packages are unsigned; Windows may show an unknown publisher warning. Verify the repository and artifact provenance before opening. The portable EXE does not mean portable data: both desktop variants use the same local user profile.
+## Data
 
-## Developer commands
+The Python app stores its workspace in SQLite under the current user's ARGUS Intelligence / ARGUS Social local application data directory. Previous Electron data is separate and remains untouched; automatic import is not implemented. Export JSON from Settings before moving versions if needed.
 
-```sh
-npm ci
+The app does not send real likes, views or followers. It does not connect to live social APIs or collect account credentials.
+
+## Development
+
+```
+python -m unittest discover -s tests -v
 npm test
 npm run build
-npm run smoke
-npm run dist:win
+python run.py --smoke-test
 ```
 
-The smoke test opens the built app in a hidden Electron window, checks dashboard rendering and local storage, then exits. Run it on a machine with a graphical desktop. The optional browser development preview remains available via `npm run dev`, but desktop is the primary product.
+See [changelog](CHANGELOG.md), [roadmap](docs/ROADMAP.md) and [architecture](docs/ARCHITECTURE.md).
 
-## Data and documentation
-
-Links and simulations stay in the desktop app's local profile (Windows: %APPDATA%/ARGUS Social). The previous browser's data does not migrate automatically. Export a JSON backup from Settings. Import and SQLite are later roadmap items.
-
-- [Changelog](CHANGELOG.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Architecture and data handling](docs/ARCHITECTURE.md)
-
-**Founder & Developer:** Thomas Melody · **Version:** 0.2.0
+**Founder & Developer:** Thomas Melody · **Version:** 0.2.1
 
 © 2026 ARGUS Intelligence.
