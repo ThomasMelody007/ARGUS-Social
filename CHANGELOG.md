@@ -5,7 +5,27 @@ All notable changes will be documented here, following [Keep a Changelog](https:
 ## [Unreleased]
 
 ### Planned
-- Authorised platform integrations, better analytics, local import, richer reporting, cross-device sync and optional desktop packaging (see roadmap).
+- Advanced link intelligence, authorised platform integrations, analytics, database improvements and optional web/cloud support (see roadmap).
+
+## [0.2.0] — 2026-12-23
+
+### Added
+- Stage 1–2: Electron desktop runtime and native resizable window, reusing the existing React interface.
+- Stage 3: INSTALL.bat, RUN.bat, BUILD.bat and UPDATE.bat with error handling and safe fast-forward updates.
+- Stage 4: ARGUS Social product name, application ID and desktop version branding.
+- Stage 5: Dedicated persistent desktop user profile and stable app origin; existing browser storage remains separate.
+- Stage 6: Electron Builder Windows x64 NSIS installer and portable EXE targets.
+- Stage 7: Windows GitHub Actions job for tests, desktop smoke test, packaging and downloadable artifacts.
+- Stage 8: Desktop security tests, smoke-test mode, dependency lockfile, installation and architecture documentation.
+
+### Changed
+- Windows desktop is the primary product; web preview remains optional.
+- Desktop renderer is sandboxed with no Node access, restrictive production CSP, denied permissions and restricted external social links.
+- Engagement simulation remains synthetic and local; no official API integration is enabled.
+
+### Notes
+- Desktop EXE packages are unsigned. Windows packaging and manual user acceptance are verified separately from source-level tests.
+- SQLite, browser-data migration and custom Windows executable artwork are deferred.
 
 ## [0.1.0] — 2026-12-23
 
