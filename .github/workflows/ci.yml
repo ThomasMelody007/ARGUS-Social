@@ -8,42 +8,49 @@ on:
 permissions:
   contents: read
 jobs:
-  test-and-build:
+  checks:
     runs-on: ubuntu-latest
-    env:
-      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
+      - run: python -m unittest discover -s tests -v
       - run: npm ci
       - run: npm test
       - run: npm run build
   windows-desktop:
     runs-on: windows-latest
-    timeout-minutes: 20
-    env:
-      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
+      - run: pip install -r requirements.txt
       - run: npm ci
-      - run: npm test
-      - run: npm run smoke
-      - run: npm run dist:win
-      - name: Verify both executables
+      - run: npm run build
+      - run: python -m unittest discover -s tests -v
+      - run: python run.py --smoke-test
+      - run: python -m PyInstaller --noconfirm --clean --windowed --onedir --name ARGUS-Social --distpath release --add-data "dist;dist" run.py
+      - name: Smoke test packaged application
         shell: pwsh
         run: |
-          $installer = Get-ChildItem release -Filter '*-nsis.exe'
-          $portable = Get-ChildItem release -Filter '*-portable.exe'
-          if (!$installer -or !$portable) { throw 'Expected installer and portable EXE' }
+          $exe = "release/ARGUS-Social/ARGUS-Social.exe"
+          if (!(Test-Path $exe)) { throw "Missing executable" }
+          $process = Start-Process $exe -ArgumentList "--smoke-test" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Packaged smoke test failed" }
       - uses: actions/upload-artifact@v4
         with:
           name: ARGUS-Social-Windows-x64
-          path: release/*.exe
+          path: release/ARGUS-Social/
           if-no-files-found: error

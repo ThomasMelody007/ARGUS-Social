@@ -7,6 +7,21 @@ All notable changes will be documented here, following [Keep a Changelog](https:
 ### Planned
 - Advanced link intelligence, authorised platform integrations, analytics, database improvements and optional web/cloud support (see roadmap).
 
+## [0.2.1] — 2026-12-23
+
+### Changed
+- Replaced Electron with a Python/PySide6 Qt WebEngine desktop host at the user's request.
+- Preserved the existing React layout, icons and original dark stylesheet. Node.js is used only to build the bundled UI.
+- Python now validates social URLs, generates local-only synthetic engagement and stores results in SQLite.
+- Added restricted Qt WebChannel bridge, local-only asset scheme and navigation controls; social links open in the default browser only after explicit user action.
+- Replaced desktop run/build/update BAT files and Windows CI with Python/PyInstaller commands.
+- Build output is a standalone executable folder; separate installer and single-file portable build are deferred.
+
+### Verification
+- Six Python core tests and five existing UI helper tests pass; React production build and local Qt desktop bridge smoke test pass.
+- Windows packaged executable and visual acceptance remain pending.
+- Previous Electron profile is untouched; automatic data migration is deferred.
+
 ## [0.2.0] — 2026-12-23
 
 ### Added
