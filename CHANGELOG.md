@@ -7,6 +7,21 @@ All notable changes will be documented here, following [Keep a Changelog](https:
 ### Planned
 - Advanced link intelligence, authorised platform integrations, analytics, database improvements and optional web/cloud support (see roadmap).
 
+## [0.3.0] — 2026-12-23
+
+### Added
+- Stage 1: Improved URL coverage and duplicate detection across YouTube short/watch/live formats, Twitter/X aliases and supported mobile domains; TikTok photo posts recognised.
+- Stage 2: Search saved URLs, platforms, link types, notes and tags.
+- Stage 3: Profile/video-post filters, quick platform browsing and favourite filtering.
+- Stage 4: Editable notes, comma-separated tags and persistent favourites backed by SQLite.
+- Stage 5: Link-only JSON backup import with pre-validation, duplicate skipping and legacy export compatibility; existing simulation history stays unchanged.
+- Stage 6: Safe additive migration of older SQLite databases, regression tests and desktop interaction smoke test.
+
+### Notes
+- Existing React dashboard and sidebar are retained; advanced controls appear in Links. No real platform engagement or live metric integration.
+- Redirect-only short URLs still require a full profile or post URL; no automatic network resolution.
+- Windows packaging and manual visual acceptance remain pending. Custom window icon deferred to branding polish.
+
 ## [0.2.1] — 2026-12-23
 
 ### Changed

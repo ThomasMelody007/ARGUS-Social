@@ -41,9 +41,47 @@ def smoke_test(app, window, store):
         if len(store.links()) == 1 and store.totals()["views"] == 1000:
             window.page.runJavaScript(
                 "document.querySelector('.metric-grid')?.innerText.includes('1,000') && document.querySelector('.saved-link a')?.textContent.includes('youtube.com')",
-                lambda ok: finished(True) if ok else QTimer.singleShot(250, poll))
+                lambda ok: library() if ok else QTimer.singleShot(250, poll))
         else:
             QTimer.singleShot(250, poll)
+    def library():
+        window.page.runJavaScript("""
+            Array.from(document.querySelectorAll('.nav-item')).find(b=>b.textContent.trim()==='Links')?.click();
+        """)
+        QTimer.singleShot(250, edit)
+    def edit():
+        window.page.runJavaScript("""
+            Array.from(document.querySelectorAll('.link-actions button')).find(b=>b.textContent.trim()==='Edit')?.click();
+        """)
+        QTimer.singleShot(250, fill_details)
+    def fill_details():
+        window.page.runJavaScript("""
+            (() => {
+              const notes=document.querySelector('[aria-label="Link notes"]');
+              const tags=document.querySelector('[aria-label="Link tags"]');
+              if (!notes || !tags) return;
+              Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(notes,'Smoke note');
+              notes.dispatchEvent(new Event('input',{bubbles:true}));
+              Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(tags,'Testing');
+              tags.dispatchEvent(new Event('input',{bubbles:true}));
+              document.querySelector('.link-editor input[type=checkbox]').click();
+              setTimeout(()=>document.querySelector('.link-editor').requestSubmit(),50);
+            })()
+        """)
+        QTimer.singleShot(250, verify_details)
+    def verify_details():
+        link=store.links()[0]
+        if link["notes"]=="Smoke note" and link["tags"]=="testing" and link["favorite"]==1:
+            window.page.runJavaScript("""
+                (()=>{const search=document.querySelector('[aria-label="Search links"]');
+                Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(search,'no-match-123');
+                search.dispatchEvent(new Event('input',{bubbles:true}));})()
+            """)
+            QTimer.singleShot(250, verify_filter)
+        else:
+            QTimer.singleShot(250, verify_details)
+    def verify_filter():
+        window.page.runJavaScript("document.body.innerText.includes('No links match the selected filters.')", finished)
     QTimer.singleShot(100, check)
     QTimer.singleShot(20000, lambda: app.exit(1))
     return app.exec()

@@ -32,8 +32,16 @@
 | 8 | Documentation and UI acceptance | Updated; Windows acceptance pending |
 
 ## v0.3.0 — Advanced link intelligence
-- URL coverage, notes, tags, favourites, search, platform dashboards
-- Import/export and schema validation; accessibility and polish
+| Stage | Feature | Status |
+| --- | --- | --- |
+| 1 | URL coverage, canonical links and duplicates | Implemented |
+| 2 | Searchable saved link library | Implemented |
+| 3 | Profile/video, platform and favourite filters | Implemented |
+| 4 | SQLite notes, tags and favourites | Implemented |
+| 5 | Validated JSON link import and export | Implemented |
+| 6 | Migration, tests and UI polish | Tested locally; Windows verification pending |
+
+Platform browse controls show locally saved links, not live platform dashboards. Richer analytics and platform dashboards remain planned.
 
 ## v0.4.0 — Analytics and reporting
 - Time ranges, comparison charts and reports

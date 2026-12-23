@@ -19,12 +19,12 @@ def resolve_link(raw):
     try:
         url = urlsplit(raw.strip())
         host = (url.hostname or "").lower().rstrip(".")
-        if url.scheme != "https" or url.username or url.password or url.port or not host:
+        if url.scheme != "https" or url.username or url.password or url.port or not host or len(raw) > 2048:
             raise ValueError
     except (AttributeError, ValueError):
         raise ValueError("Enter a valid HTTPS social link.") from None
     platform = next((p for p, domains in DOMAINS.items()
-                     if any(host == d or host.endswith("." + d) for d in domains)), None)
+                     if any(host in {d, "www." + d, "m." + d, "mobile." + d} for d in domains)), None)
     if not platform:
         raise ValueError("Only TikTok, Instagram, YouTube and X are supported.")
     path = url.path.rstrip("/")
@@ -33,7 +33,7 @@ def resolve_link(raw):
     query = ""
     kind = None
     if platform == "TikTok":
-        if re.fullmatch(rf"/@{handle}/video/\d+", path):
+        if re.fullmatch(rf"/@{handle}/(?:video|photo)/\d+", path):
             kind = "video"
         elif re.fullmatch(rf"/@{handle}", path):
             kind = "profile"
@@ -47,13 +47,13 @@ def resolve_link(raw):
     elif platform == "YouTube":
         if host == "youtu.be":
             if re.fullmatch(rf"/{video_id}", path):
-                kind = "video"
+                kind, query, path = "video", urlencode({"v": path[1:]}), "/watch"
         elif path == "/watch":
             ids = parse_qs(url.query).get("v", [])
             if len(ids) == 1 and re.fullmatch(video_id, ids[0]):
                 kind, query = "video", urlencode({"v": ids[0]})
         elif re.fullmatch(rf"/(?:shorts|live)/{video_id}", path):
-            kind = "video"
+            kind, query, path = "video", urlencode({"v": path.rsplit("/", 1)[-1]}), "/watch"
         elif re.fullmatch(rf"/(?:@{handle}|(?:channel|user|c)/{handle})", path):
             kind = "profile"
     elif platform == "X":
@@ -65,7 +65,13 @@ def resolve_link(raw):
             kind = "profile"
     if not kind:
         raise ValueError("Use a full public profile or video/post URL; short redirect links are not resolved.")
-    return platform, kind, urlunsplit(("https", host, path, query, ""))
+    canonical_host = {"TikTok": "www.tiktok.com", "Instagram": "www.instagram.com",
+                      "YouTube": "www.youtube.com", "X": "x.com"}[platform]
+    if kind == "profile" and platform in {"Instagram", "X", "TikTok"}:
+        path = path.lower()
+    if platform == "X" and kind == "video":
+        path = path.lower()
+    return platform, kind, urlunsplit(("https", canonical_host, path, query, ""))
 
 
 def simulate(views, likes, followers, steps=12, seed=17):
@@ -106,15 +112,85 @@ class Store:
                     followers INTEGER NOT NULL, series TEXT NOT NULL, created_at TEXT NOT NULL
                 );
             """)
+            columns = {row[1] for row in self.db.execute("PRAGMA table_info(links)")}
+            for name, declaration in (("notes", "TEXT NOT NULL DEFAULT ''"),
+                                      ("tags", "TEXT NOT NULL DEFAULT ''"),
+                                      ("favorite", "INTEGER NOT NULL DEFAULT 0")):
+                if name not in columns:
+                    self.db.execute(f"ALTER TABLE links ADD COLUMN {name} {declaration}")
+
+    @staticmethod
+    def metadata(notes="", tags="", favorite=False):
+        if not isinstance(notes, str) or len(notes) > 1000:
+            raise ValueError("Notes must contain at most 1,000 characters.")
+        if not isinstance(tags, str) or len(tags) > 250:
+            raise ValueError("Tags must contain at most 250 characters.")
+        if type(favorite) is not bool and (type(favorite) is not int or favorite not in (0, 1)):
+            raise ValueError("Favourite must be true or false.")
+        values = list(dict.fromkeys(t.strip().casefold() for t in tags.split(",") if t.strip()))
+        if len(values) > 12 or any(len(t) > 40 for t in values):
+            raise ValueError("Use up to 12 comma-separated tags, each at most 40 characters.")
+        return notes.strip(), ", ".join(values), int(favorite)
+
+    def existing_urls(self):
+        urls = set()
+        for row in self.db.execute("SELECT url FROM links"):
+            try:
+                urls.add(resolve_link(row["url"])[2])
+            except ValueError:
+                urls.add(row["url"])
+        return urls
 
     def add_link(self, raw):
         platform, kind, url = resolve_link(raw)
+        if url in self.existing_urls():
+            raise ValueError("This link is already saved.")
         try:
             with self.db:
                 self.db.execute("INSERT INTO links(platform,kind,url,created_at) VALUES(?,?,?,?)",
                                 (platform, kind, url, timestamp()))
         except sqlite3.IntegrityError:
             raise ValueError("This link is already saved.") from None
+
+    def edit_link(self, identifier, notes, tags, favorite):
+        values = self.metadata(notes, tags, favorite)
+        with self.db:
+            result = self.db.execute("UPDATE links SET notes=?,tags=?,favorite=? WHERE id=?",
+                                     (*values, identifier))
+            if not result.rowcount:
+                raise ValueError("Link no longer exists.")
+
+    def import_links(self, path):
+        # Import only links, never measured or simulated engagement.
+        path = Path(path)
+        if path.stat().st_size > 2_000_000:
+            raise ValueError("Link backups must be 2 MB or smaller.")
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        rows = data.get("links") if isinstance(data, dict) else None
+        if not isinstance(rows, list) or len(rows) > 2000:
+            raise ValueError("Select an ARGUS JSON backup with up to 2,000 links.")
+        prepared = []
+        for i, row in enumerate(rows, 1):
+            try:
+                if not isinstance(row, dict):
+                    raise ValueError("Expected a link record.")
+                platform, kind, url = resolve_link(row.get("url"))
+                metadata = self.metadata(row.get("notes", ""), row.get("tags", ""), row.get("favorite", False))
+                prepared.append((platform, kind, url, *metadata))
+            except ValueError as exc:
+                raise ValueError(f"Link {i}: {exc}") from None
+        known = self.existing_urls()
+        added = duplicates = 0
+        with self.db:
+            for platform, kind, url, notes, tags, favorite in prepared:
+                if url in known:
+                    duplicates += 1
+                    continue
+                self.db.execute("INSERT INTO links(platform,kind,url,created_at,notes,tags,favorite) VALUES(?,?,?,?,?,?,?)",
+                                (platform, kind, url, timestamp(), notes, tags, favorite))
+                known.add(url)
+                added += 1
+        return added, duplicates
 
     def links(self, platform="All"):
         sql = "SELECT * FROM links"

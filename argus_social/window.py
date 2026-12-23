@@ -87,6 +87,14 @@ class Bridge(QObject):
             elif action == "add":
                 self.store.add_link(data["url"])
                 message = "Link saved locally. Live metrics require an authorised data connection."
+            elif action == "edit":
+                self.store.edit_link(int(data["id"]), data["notes"], data["tags"], data["favorite"])
+                message = "Link details saved."
+            elif action == "import":
+                path, _ = QFileDialog.getOpenFileName(self.window, "Import saved links", "", "JSON (*.json)")
+                if path:
+                    added, duplicates = self.store.import_links(path)
+                    message = f"Imported {added} links; skipped {duplicates} duplicates. Simulations were not imported."
             elif action == "remove":
                 self.store.remove_link(int(data["id"]))
                 message = "Link removed."

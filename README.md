@@ -4,7 +4,11 @@
 
 Windows-first social link workspace, local synthetic analytics and engagement simulation for TikTok, Instagram, YouTube and X.
 
-## v0.2.1 — Python desktop
+## v0.3.0 — Advanced link intelligence
+
+Search the saved link library, filter profiles/posts by platform, add notes and tags, and mark favourites. Import saved links from an ARGUS JSON backup; duplicates are skipped, invalid files are rejected before writing, and simulated history is not imported. Previous Electron exports can be used to import links only. No live API request is made.
+
+## Python desktop
 
 ARGUS Social now uses **Python 3.12, PySide6, Qt WebEngine and SQLite**, like the Python-first ARGUS desktop projects. The existing React UI and CSS remain intact: the Python Qt window displays the bundled interface, and Python handles persistence and simulation via a restricted local bridge. Electron is no longer used. No local web server is required.
 
@@ -30,7 +34,7 @@ GitHub Actions builds a self-contained PyInstaller folder with ARGUS-Social.exe.
 
 ## Data
 
-The Python app stores its workspace in SQLite under the current user's ARGUS Intelligence / ARGUS Social local application data directory. Previous Electron data is separate and remains untouched; automatic import is not implemented. Export JSON from Settings before moving versions if needed.
+The Python app stores its workspace in SQLite under the current user's ARGUS Intelligence / ARGUS Social local application data directory. Previous Electron data is separate and remains untouched; automatic profile migration is not implemented (link-only JSON import is available). Export JSON from Settings before moving versions if needed.
 
 The app does not send real likes, views or followers. It does not connect to live social APIs or collect account credentials.
 
