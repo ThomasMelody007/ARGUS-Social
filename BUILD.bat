@@ -1,15 +1,16 @@
 @echo off
 setlocal
 cd /d "%~dp0" || exit /b 1
-where node >nul 2>&1 || (echo Install Node.js 22 LTS or newer from https://nodejs.org/ & goto :fail)
-where npm >nul 2>&1 || goto :fail
-if not exist "node_modules\.bin\electron-builder.cmd" (echo Run INSTALL.bat first. & goto :fail)
-call npm test || goto :fail
-call npm run dist:win || goto :fail
-echo Windows executables are in the release folder.
+if not exist ".venv\Scripts\python.exe" (echo Run INSTALL.bat first. & goto :fail)
+call npm run build || goto :fail
+".venv\Scripts\python.exe" -m unittest discover -s tests || goto :fail
+".venv\Scripts\python.exe" run.py --smoke-test || goto :fail
+".venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean --windowed --onedir --name ARGUS-Social --distpath release --add-data "dist;dist" run.py || goto :fail
+if not exist "release\ARGUS-Social\ARGUS-Social.exe" goto :fail
+echo EXE and runtime files are in release\ARGUS-Social. Keep the entire folder.
 pause
 exit /b 0
 :fail
-echo ARGUS Social operation failed. Review the output above.
+echo Operation failed. Review the output above.
 pause
 exit /b 1
