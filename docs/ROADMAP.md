@@ -1,46 +1,52 @@
 # ARGUS Social — Development Roadmap
 
-## v0.1.0 — Foundation (first implementation)
+## v0.1.0 — Foundation (merged)
+- React/Vite interface and six workspace sections
+- Four-platform URL recognition, local link library, synthetic simulation, charts and export
+- Initial tests and documentation
 
-- [x] ARGUS Social name and ARGUS Intelligence branding
-- [x] React/Vite project setup and dark mobile-friendly UI
-- [x] Dashboard plus core navigation
-- [x] TikTok, Instagram, YouTube and X URL recognition
-- [x] Local link library and filters
-- [x] Local synthetic engagement simulator + chart
-- [x] Settings, export, basic tests and changelog
-- [ ] GitHub CI verification / production preview validation
+## v0.2.0 — Windows desktop conversion
 
-## v0.2.0 — Better link intelligence
+| Stage | Feature | Status |
+| --- | --- | --- |
+| 1 | Electron integration | Implemented |
+| 2 | Native resizable app window | Implemented |
+| 3 | INSTALL, RUN, BUILD, UPDATE scripts | Implemented |
+| 4 | Application identity and branding | Implemented; custom EXE icon deferred |
+| 5 | Local profile and persistent storage | Implemented; SQLite deferred |
+| 6 | Installer and portable Windows x64 EXE targets | Configured; artifact verification pending |
+| 7 | GitHub Actions Windows builds | Configured |
+| 8 | Automated checks and documentation | Implemented; Windows smoke and manual acceptance pending |
 
-- [ ] Stronger URL coverage and edge-case validation
-- [ ] Notes, tags, searchable saved links
-- [ ] Import/export saved links and schema validation
-- [ ] Improved empty states and accessibility
+## v0.3.0 — Advanced link intelligence
+- URL coverage, notes, tags, favourites, search, platform dashboards
+- Import/export and schema validation; accessibility and polish
 
-## v0.3.0 — Analytics workspace
+## v0.4.0 — Analytics and reporting
+- Time ranges, comparison charts and reports
+- Clearly separate measured data from synthetic simulations
 
-- [ ] Time-range controls, comparison charts and exportable reports
-- [ ] Separate measured/live data from synthetic models
-- [ ] User-controlled local history retention
+## v0.5.0 — Official platform integrations
+- Review approved read-only APIs and OAuth scopes for all four platforms
+- Secure backend/token management, opt-in linking, quotas and refresh controls
 
-## v0.4.0 — Platform integration foundations
+## v0.6.0 — Automation and scheduling
+- Compliant approved content scheduling and report reminders
+- Publishing approval and audit logs
 
-- [ ] Document approved TikTok, Instagram, YouTube and X API capabilities
-- [ ] Authorised OAuth design, secure backend and token handling
-- [ ] Connect supported read-only account insights with consent
-- [ ] Provider quotas, failure handling and refresh controls
+## v0.7.0 — Database and advanced settings
+- SQLite migration, backup import, storage retention and preferences
 
-## v0.5.0 — Automation and scheduling
+## v0.8.0 — Windows distribution improvements
+- Installer/portable packaging refinements, custom icon, signing and update design
 
-- [ ] Compliant content posting/scheduling where platforms permit
-- [ ] User-controlled publishing approval and audit logs
-- [ ] Report scheduling and reminders
+## v0.9.0 — Testing, performance and polish
+- End-to-end tests, privacy documentation, accessibility and security review
 
-## v1.0.0 — Stable release
+## v1.0.0 — Stable desktop release
+- Verified Windows installation, upgrade and distribution
 
-- [ ] Integration tests, privacy documentation and security review
-- [ ] Deployment, account/export support and polished UX
-- [ ] Optional Windows desktop packaging
+## v2.0.0 — Optional web application
+- Optional accounts and opt-in cloud synchronisation
 
-No roadmap item promises fake engagement or APIs not authorised by a platform.
+No roadmap item promises fake public engagement or unauthorised APIs.
