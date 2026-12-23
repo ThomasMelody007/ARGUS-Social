@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ARGUS Social (Node / Electron)
+node_modules/
+release/
+.vite/
