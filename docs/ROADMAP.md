@@ -18,6 +18,19 @@
 | 7 | GitHub Actions Windows builds | Configured |
 | 8 | Automated checks and documentation | Implemented; Windows smoke and manual acceptance pending |
 
+## v0.2.1 — Python desktop conversion
+
+| Stage | Feature | Status |
+| --- | --- | --- |
+| 1 | Python and PySide6 desktop host | Implemented |
+| 2 | Preserve existing React UI and dark stylesheet | Implemented |
+| 3 | Python link validation and synthetic simulations | Implemented |
+| 4 | SQLite database and JSON export | Implemented |
+| 5 | Windows BAT scripts and PyInstaller executable folder | Configured |
+| 6 | Python/core tests and Qt desktop bridge smoke | Passed locally |
+| 7 | Windows source and packaged smoke tests | Pending CI |
+| 8 | Documentation and UI acceptance | Updated; Windows acceptance pending |
+
 ## v0.3.0 — Advanced link intelligence
 - URL coverage, notes, tags, favourites, search, platform dashboards
 - Import/export and schema validation; accessibility and polish
@@ -35,10 +48,10 @@
 - Publishing approval and audit logs
 
 ## v0.7.0 — Database and advanced settings
-- SQLite migration, backup import, storage retention and preferences
+- Backup import (including old Electron exports), storage retention and preferences
 
 ## v0.8.0 — Windows distribution improvements
-- Installer/portable packaging refinements, custom icon, signing and update design
+- Installer and single-file portable packaging, custom icon, signing and update design
 
 ## v0.9.0 — Testing, performance and polish
 - End-to-end tests, privacy documentation, accessibility and security review
