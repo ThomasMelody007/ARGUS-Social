@@ -1,16 +1,11 @@
 {
   "name": "argus-social",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "scripts": {
-    "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview",
-    "test": "vitest run && node --test electron/security.test.cjs",
-    "start": "npm run build && electron .",
-    "smoke": "npm run build && electron . --smoke-test",
-    "dist:win": "npm run build && electron-builder --win --x64 --publish never"
+    "test": "vitest run"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
@@ -20,52 +15,8 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
     "vite": "^6.4.6",
-    "vitest": "^2.1.8",
-    "electron": "45.8.2",
-    "electron-builder": "26.18.0"
+    "vitest": "^2.1.8"
   },
-  "description": "ARGUS Social — desktop social intelligence workspace",
-  "author": "ARGUS Intelligence",
-  "main": "electron/main.cjs",
-  "build": {
-    "appId": "com.argusintelligence.social",
-    "productName": "ARGUS Social",
-    "asar": true,
-    "directories": {
-      "output": "release"
-    },
-    "files": [
-      "dist/**/*",
-      "electron/main.cjs",
-      "electron/security.cjs",
-      "package.json"
-    ],
-    "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
-        }
-      ]
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "perMachine": false,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "artifactName": "ARGUS-Social-${version}-${arch}-nsis.${ext}"
-    },
-    "portable": {
-      "artifactName": "ARGUS-Social-${version}-${arch}-portable.${ext}"
-    }
-  }
+  "description": "Build the ARGUS Social desktop interface",
+  "author": "ARGUS Intelligence"
 }
