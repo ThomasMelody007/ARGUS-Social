@@ -1,3 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-export default defineConfig({ plugins: [react], base: './', test: { environment: 'node' } });
+const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'";
+export default defineConfig({
+  plugins: [react(), { name: 'argus-production-csp', apply: 'build', transformIndexHtml: () => [
+    { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: policy }, injectTo: 'head-prepend' }
+  ] }],
+  base: './', test: { environment: 'node', exclude: ['**/node_modules/**', '**/release/**', '**/dist/**', '**/electron/**'] }
+});
