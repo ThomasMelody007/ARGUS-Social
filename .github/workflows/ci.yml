@@ -4,17 +4,46 @@ on:
     branches: [main, 'feature/**']
   pull_request:
     branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install dependencies
-        run: npm install
-      - name: Run tests
-        run: npm run test
-      - name: Build
-        run: npm run build
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+  windows-desktop:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run smoke
+      - run: npm run dist:win
+      - name: Verify both executables
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem release -Filter '*-nsis.exe'
+          $portable = Get-ChildItem release -Filter '*-portable.exe'
+          if (!$installer -or !$portable) { throw 'Expected installer and portable EXE' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARGUS-Social-Windows-x64
+          path: release/*.exe
+          if-no-files-found: error
